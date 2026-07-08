@@ -1,0 +1,49 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>relay-manager — relays and NIP-65 demo</title>
+<link rel="stylesheet" href="https://nostr-client.github.io/theme/theme.css">
+<style>
+  body { max-width: 42rem; margin: 2.5rem auto; padding: 0 1.2rem 4rem; }
+  h1 { font-size: 1.4rem; } h1 a { text-decoration: none; }
+  header { display: flex; justify-content: space-between; align-items: center; gap: 1rem; flex-wrap: wrap; }
+  .cols { display: grid; gap: 1.2rem; grid-template-columns: 1fr; }
+  @media (min-width: 46rem) { .cols { grid-template-columns: 30rem 1fr; } }
+  h2 { font-size: 1rem; }
+</style>
+</head>
+<body>
+<header>
+  <h1><a href="https://github.com/nostr-client/relay-manager">nostr-client / relay-manager</a></h1>
+  <nostr-login></nostr-login>
+</header>
+<p class="nc-muted">The page-wide relay set, with live connection status.
+Changes persist in localStorage and apply to every component sharing the pool.
+Log in to load/publish your NIP-65 relay list. Watch the feed on the right
+follow your relay choices (new subscriptions use the new set):</p>
+
+<div class="cols">
+  <div>
+    <nostr-relay-manager></nostr-relay-manager>
+  </div>
+  <div>
+    <h2 class="nc-muted">kind-1 firehose from the pool</h2>
+    <nostr-feed id="feed" limit="10"></nostr-feed>
+  </div>
+</div>
+
+<script type="module">
+  import 'https://nostr-client.github.io/login/login.js'
+  import './relay-manager.js'
+  import 'https://nostr-client.github.io/feed/feed.js'
+
+  const feed = document.getElementById('feed')
+  window.addEventListener('nostr:relays-changed', () => {
+    // poke the feed to resubscribe on the new relay set
+    feed.setAttribute('limit', feed.getAttribute('limit') || '10')
+  })
+</script>
+</body>
+</html>
